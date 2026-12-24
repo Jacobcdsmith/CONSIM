@@ -1,4 +1,5 @@
 
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -741,8 +742,7 @@
        
 
         .side-panel.left {
-
-            left: 20px;
+            left: 140px;
 
             top: 90px;
 
@@ -1155,60 +1155,56 @@
         @media (max-width: 768px) {
 
             .side-panel.left {
-
                 left: 10px;
-
-                right: 10px;
-
+                right: auto;
                 top: auto;
-
-                bottom: 100px;
-
-                min-width: auto;
-
-                max-height: 200px;
-
+                bottom: 118px;
+                width: calc(50vw - 15px);
+                min-width: 0;
+                max-height: 30vh;
+                padding: 12px;
             }
-
-           
-
             .side-panel.right {
-
-                display: none; /* Hide right panel on mobile */
-
+                display: block;
+                right: 10px;
+                left: auto;
+                top: auto;
+                bottom: 118px;
+                width: calc(50vw - 15px);
+                min-width: 0;
+                max-height: 30vh;
+                padding: 12px;
             }
+            .tool-sidebar {
+                left: 10px;
+                right: 10px;
+                top: 118px;
+                width: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                padding: 10px;
+                gap: 10px;
+            }
+            .tool-category { flex-direction: row; flex-wrap: wrap; align-items: center; }
+            .tool-header { width: 100%; }
+            .size-slider { width: 90px; }
+            .legend { display: none; }
+            .node-inspector { left: 10px; right: 10px; width: auto; bottom: 118px; }
 
            
 
             .top-info-bar {
-
                 left: 10px;
-
                 right: 10px;
-
-                padding: 8px 16px;
-
-                height: 40px;
-
+                top: 10px;
+                padding: 8px 12px;
+                height: auto;
+                flex-wrap: wrap;
+                gap: 6px;
             }
-
-           
-
-            .equation {
-
-                display: none; /* Hide equation on very small screens */
-
-            }
-
-           
-
-            .ui {
-
-                gap: 10px;
-
-                font-size: 10px;
-
-            }
+            .equation { display: none; }
+            .ui { gap: 8px; font-size: 10px; flex-wrap: wrap; }
 
            
 
@@ -1246,7 +1242,7 @@
 
             .zoom-controls {
 
-                bottom: 320px; /* Adjust for mobile layout */
+                bottom: calc(30vh + 128px);
 
                 left: 10px;
 
@@ -1255,18 +1251,14 @@
            
 
             .floating-controls {
-
-                bottom: 320px;
-
+                bottom: calc(30vh + 128px);
                 right: 10px;
-
             }
 
            
 
             .legend {
-
-                bottom: 320px;
+                bottom: calc(30vh + 128px);
 
                 right: 70px;
 
@@ -1616,41 +1608,11 @@
 
         @media (max-width: 768px) {
 
-            .environment-panel {
-
-                top: auto;
-
-                bottom: 70px;
-
-                left: 10px;
-
-                right: 10px;
-
-                transform: none;
-
-                flex-direction: row;
-
-                flex-wrap: wrap;
-
-                justify-content: center;
-
-                max-height: none;
-
-                width: auto;
-
-                padding: 8px;
-
-                gap: 8px;
-
-            }
-
-           
-
-            .slider-container {
-
-                width: 45%;
-
-            }
+            .slider-container { width: 100%; }
+            .bottom-control-bar { overflow-x: auto; }
+            .controls { flex-wrap: nowrap; justify-content: flex-start; }
+            .btn { white-space: nowrap; min-height: 40px; }
+            .mini-btn, .tool-btn { min-height: 36px; }
 
            
 
@@ -1663,11 +1625,9 @@
            
 
             .zoom-controls {
-
-                bottom: 150px;
-
+                bottom: calc(30vh + 128px);
                 right: 10px;
-
+                left: auto;
             }
 
            
@@ -1793,6 +1753,26 @@
             font-weight: bold;
         }
 
+        :focus-visible {
+            outline: 2px solid #00ffaa;
+            outline-offset: 2px;
+        }
+        canvas { touch-action: none; }
+        .btn[aria-pressed="true"], .mini-btn[aria-pressed="true"], .tool-btn[aria-pressed="true"] {
+            box-shadow: 0 0 0 2px rgba(0, 255, 170, 0.65);
+        }
+        .side-panel.left { width: 300px; }
+        .side-panel.right { width: 330px; }
+        @media (max-width: 768px) {
+            .side-panel.left, .side-panel.right { width: calc(50vw - 15px); }
+            .cluster-stats { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .global-metrics { grid-template-columns: 1fr; }
+            .intelligence-panel { padding: 10px; }
+            .tool-sidebar { top: 104px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
     </style>
 
 </head>
@@ -1842,7 +1822,7 @@
 
    
 
-    <canvas id="canvas"></canvas>
+    <canvas id="canvas" tabindex="0" role="application" aria-label="CONSIM simulation canvas. Press Enter to place a node at the cursor, arrow keys to move the cursor, plus and minus to zoom."></canvas>
     
     <!-- Tool Selection Sidebar -->
     <div class="tool-sidebar">
@@ -1874,7 +1854,7 @@
         
         <div class="tool-category">
             <div class="tool-header">BRUSH SIZE</div>
-            <input type="range" id="brushSize" min="10" max="100" value="30" class="size-slider">
+            <input type="range" id="brushSize" aria-label="Brush size" min="10" max="100" value="30" class="size-slider">
             <div class="size-display"><span id="brushSizeValue">30</span>px</div>
         </div>
     </div>
@@ -1891,7 +1871,7 @@
 
         <div class="slider-container">
 
-            <label>Gravity <span id="gravityValue">1.0</span></label>
+            <label for="gravitySlider">Gravity <span id="gravityValue">1.0</span></label>
 
             <input type="range" id="gravitySlider" min="0" max="2" step="0.1" value="1.0">
 
@@ -1901,7 +1881,7 @@
 
         <div class="slider-container">
 
-            <label>Friction <span id="frictionValue">0.99</span></label>
+            <label for="frictionSlider">Friction <span id="frictionValue">0.99</span></label>
 
             <input type="range" id="frictionSlider" min="0.9" max="1" step="0.01" value="0.99">
 
@@ -1911,7 +1891,7 @@
 
         <div class="slider-container">
 
-            <label>Elasticity <span id="elasticityValue">0.8</span></label>
+            <label for="elasticitySlider">Elasticity <span id="elasticityValue">0.8</span></label>
 
             <input type="range" id="elasticitySlider" min="0.1" max="1.5" step="0.1" value="0.8">
 
@@ -1921,7 +1901,7 @@
 
         <div class="slider-container">
 
-            <label>Time Dilation <span id="timeValue">1.0</span></label>
+            <label for="timeSlider">Time Dilation <span id="timeValue">1.0</span></label>
 
             <input type="range" id="timeSlider" min="0.1" max="2" step="0.1" value="1.0">
 
@@ -1931,7 +1911,7 @@
 
         <div class="slider-container">
 
-            <label>Field Strength <span id="fieldValue">1.0</span></label>
+            <label for="fieldSlider">Field Strength <span id="fieldValue">1.0</span></label>
 
             <input type="range" id="fieldSlider" min="0.2" max="3" step="0.1" value="1.0">
 
@@ -1987,7 +1967,7 @@
 
         <div class="slider-container">
 
-            <label>Proximity <span id="clusterProximityValue">80</span></label>
+            <label for="clusterProximitySlider">Proximity <span id="clusterProximityValue">80</span></label>
 
             <input type="range" id="clusterProximitySlider" min="20" max="200" step="5" value="80">
 
@@ -1995,7 +1975,7 @@
 
         <div class="slider-container">
 
-            <label>Phase Align <span id="phaseAlignmentValue">0.8</span></label>
+            <label for="phaseAlignmentSlider">Phase Align <span id="phaseAlignmentValue">0.8</span></label>
 
             <input type="range" id="phaseAlignmentSlider" min="0" max="1" step="0.05" value="0.8">
 
@@ -2003,7 +1983,7 @@
 
         <div class="slider-container">
 
-            <label>Freq Resonance <span id="frequencyResonanceValue">0.7</span></label>
+            <label for="frequencyResonanceSlider">Freq Resonance <span id="frequencyResonanceValue">0.7</span></label>
 
             <input type="range" id="frequencyResonanceSlider" min="0" max="1" step="0.05" value="0.7">
 
@@ -2072,9 +2052,9 @@
 
     <div class="floating-controls">
 
-        <button class="floating-btn help" onclick="showTutorial()">?</button>
+        <button class="floating-btn help" onclick="showTutorial(true)" aria-label="Open the CONSIM manual">?</button>
 
-        <button class="floating-btn" onclick="toggleReproductive()" id="reproBtn">❤️</button>
+        <button class="floating-btn" onclick="toggleReproductive()" id="reproBtn" aria-label="Toggle reproductive bond view" aria-pressed="false">❤️</button>
 
     </div>
 
@@ -2082,11 +2062,11 @@
 
     <!-- Tutorial Popup -->
 
-    <div id="tutorialOverlay" class="tutorial-overlay" style="display: none;">
+    <div id="tutorialOverlay" class="tutorial-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
 
         <div class="tutorial-container">
 
-            <div class="tutorial-title">CONSIM: Complete User Manual</div>
+            <div class="tutorial-title" id="tutorialTitle">CONSIM: Complete User Manual</div>
 
            
 
@@ -2866,6 +2846,13 @@
        
 
         let frameCount = 0;
+        let frameDelta = 1 / 60;
+        let nextNodeId = 0;
+        let uiWired = false;
+        let tutorialReturnFocus = null;
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
+        const wrapPhase = (p) => ((p % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const phaseDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
         let lastFPSTime = 0;
 
@@ -2961,7 +2948,14 @@
 
        
 
-        function showTutorial() { document.getElementById('tutorialOverlay').style.display = 'flex'; currentTutorialPage = 1; updateTutorialPage(); }
+        function showTutorial(force = false) {
+            if (!force) { try { if (localStorage.getItem('consim-manual-seen') === '1') return; } catch (e) {} }
+            tutorialReturnFocus = document.activeElement;
+            document.getElementById('tutorialOverlay').style.display = 'flex';
+            currentTutorialPage = 1; updateTutorialPage();
+            const close = document.querySelector('.tutorial-close');
+            if (close) close.focus();
+        }
 
        
 
@@ -2972,10 +2966,15 @@
             const btn = document.getElementById('reproBtn');
 
             btn.style.background = showReproductive ? 'rgba(255, 100, 150, 0.8)' : 'rgba(255, 255, 255, 0.1)';
+            btn.setAttribute('aria-pressed', String(showReproductive));
 
         }
 
-        function hideTutorial() { document.getElementById('tutorialOverlay').style.display = 'none'; }
+        function hideTutorial() {
+            document.getElementById('tutorialOverlay').style.display = 'none';
+            try { localStorage.setItem('consim-manual-seen', '1'); } catch (e) {}
+            if (tutorialReturnFocus && tutorialReturnFocus.focus) tutorialReturnFocus.focus();
+        }
 
         function nextTutorialPage() { if (currentTutorialPage < totalTutorialPages) { currentTutorialPage++; updateTutorialPage(); } }
 
@@ -3008,6 +3007,9 @@
                 else if (e.key === 'ArrowLeft') { e.preventDefault(); prevTutorialPage(); } 
                 else if (e.key === 'Escape') { e.preventDefault(); hideTutorial(); } 
             } else {
+                const target = e.target;
+                if (target && (target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(target.tagName))) return;
+                if ((e.ctrlKey || e.metaKey) && document.activeElement !== canvas) return;
                 // Node interaction shortcuts
                 if (e.ctrlKey || e.metaKey) {
                     switch(e.key.toLowerCase()) {
@@ -3034,14 +3036,14 @@
                     switch(e.key) {
                         case 'Delete':
                         case 'Backspace':
-                            e.preventDefault();
-                            deleteSelectedNodes();
+                            if (selectedNodes.length > 0) { e.preventDefault(); deleteSelectedNodes(); }
                             break;
                         case 'Escape':
                             e.preventDefault();
                             deselectAllNodes();
                             break;
                         case 'g':
+                        case 'G':
                             e.preventDefault();
                             groupSelectedNodes();
                             break;
@@ -3078,11 +3080,8 @@
 
            
 
-            // Create normalized Gaussian attention field centered at (0,0)
-
-            const attentionSigma = Math.min(width, height) / 6;
-
-            const normalizationFactor = 1 / (2 * Math.PI * attentionSigma * attentionSigma);
+            // Gaussian attention field centered at (0,0), peaking at 1
+            const attentionSigma = Math.max(1, Math.min(width, height) / 6);
 
            
 
@@ -3096,9 +3095,7 @@
 
                    
 
-                    // Normalized Gaussian: A(x) such that ∫A(x)dμ(x) = 1
-
-                    const intensity = normalizationFactor * Math.exp(-(worldX * worldX + worldY * worldY) / (2 * attentionSigma * attentionSigma));
+                    const intensity = Math.exp(-(worldX * worldX + worldY * worldY) / (2 * attentionSigma * attentionSigma));
 
                    
 
@@ -3144,9 +3141,10 @@
 
                 this.age = 0;
 
-                this.lifespan = 1500 + Math.random() * 1000; // 1500-2500 frame lifespan
+                this.id = nextNodeId++;
+                this.lifespan = 180 + Math.random() * 120; // seconds
 
-                this.maturityAge = 50 + Math.random() * 30; // Mature at 50-80 frames
+                this.maturityAge = 8 + Math.random() * 6; // seconds
 
                 this.reproductionCooldown = 0;
 
@@ -3186,7 +3184,7 @@
 
                     this.lifespan = this.inheritTrait(parentA.lifespan, parentB.lifespan, 20);
 
-                    this.maturityAge = this.inheritTrait(parentA.maturityAge, parentB.maturityAge, 5);
+                    this.maturityAge = Math.max(2, this.inheritTrait(parentA.maturityAge, parentB.maturityAge, 2));
 
                 } else {
 
@@ -3252,7 +3250,8 @@
 
                 this.pregnancyTime = 0;
 
-                this.gestationPeriod = 60 + Math.random() * 40; // 60-100 frames
+                this.gestationPeriod = 6 + Math.random() * 4; // seconds
+                this.maxAge = this.lifespan;
 
             }
 
@@ -3304,7 +3303,7 @@
 
                 if (this.age > this.maturityAge && !this.isPregnant) {
 
-                    this.reproductionUrge = Math.min(1, (this.age - this.maturityAge) / 50) * this.fertility;
+                    this.reproductionUrge = Math.min(1, (this.age - this.maturityAge) / 10) * this.fertility;
 
                     this.reproductionCooldown = Math.max(0, this.reproductionCooldown - deltaTime);
 
@@ -3330,33 +3329,30 @@
 
                 }
 
-                // Physics
-
+                // Physics (delta-time scaled; friction as exponential decay)
+                if (!Number.isFinite(this.x) || !Number.isFinite(this.y)) { this.x = 0; this.y = 0; }
+                if (!Number.isFinite(this.vx)) this.vx = 0;
+                if (!Number.isFinite(this.vy)) this.vy = 0;
+                const speed = Math.hypot(this.vx, this.vy);
+                if (speed > 400) { this.vx *= 400 / speed; this.vy *= 400 / speed; }
                 this.x += this.vx * deltaTime * params.timeDilation;
-
                 this.y += this.vy * deltaTime * params.timeDilation;
-
-                this.vx *= params.friction;
-
-                this.vy *= params.friction;
-
-                // Update phase
-
-                this.phase += this.frequency * deltaTime * params.timeDilation * 2 * Math.PI;
-
-                this.phase %= (Math.PI * 2);
-
-                // Update consciousness value
-
-                const attentionSigma = Math.min(width, height) / 6;
-
-                this.attention = Math.exp(-(this.x * this.x + this.y * this.y) / (2 * attentionSigma * attentionSigma));
-
-                this.attention = this.attention / (2 * Math.PI * attentionSigma * attentionSigma);
-
-               
-
-                const magnitude = this.attention * this.frequency * (1 + ageRatio * 0.5); // Experience bonus
+                const frictionFactor = Math.pow(clamp(params.friction, 0, 1), deltaTime * 60);
+                this.vx *= frictionFactor;
+                this.vy *= frictionFactor;
+                // Soft boundary; Elasticity governs the bounce
+                const boundX = Math.max(200, width * 0.85), boundY = Math.max(200, height * 0.85);
+                if (this.x < -boundX) { this.x = -boundX; this.vx = Math.abs(this.vx) * params.elasticity; }
+                if (this.x > boundX) { this.x = boundX; this.vx = -Math.abs(this.vx) * params.elasticity; }
+                if (this.y < -boundY) { this.y = -boundY; this.vy = Math.abs(this.vy) * params.elasticity; }
+                if (this.y > boundY) { this.y = boundY; this.vy = -Math.abs(this.vy) * params.elasticity; }
+                // Oscillator phase at a readable rate; coupling is applied in processAwareness
+                this.phase = wrapPhase(this.phase + (0.5 + (this.frequency - 35) * 0.1) * deltaTime * params.timeDilation);
+                // Attention peaks at 1 at the center; Field Strength scales it
+                const attentionSigma = Math.max(1, Math.min(width, height) / 6);
+                this.attention = clamp(params.fieldStrength, 0, 3) *
+                    Math.exp(-(this.x * this.x + this.y * this.y) / (2 * attentionSigma * attentionSigma));
+                const magnitude = this.attention * (this.frequency / 40) * (1 + clamp(ageRatio, 0, 1) * 0.5);
 
                 this.consciousnessValue.real = magnitude * Math.cos(this.phase);
 
@@ -3364,14 +3360,14 @@
 
                
 
-                this.processAwareness(allNodes);
+                this.processAwareness(allNodes, deltaTime);
                 
                 // Ecological behaviors
                 this.updateEcology(deltaTime, allNodes);
 
                 this.seekMate(allNodes);
 
-                this.thoughtIntensity *= 0.95;
+                this.thoughtIntensity = clamp(this.thoughtIntensity * Math.pow(0.95, deltaTime * 60), 0, 1);
 
             }
 
@@ -3459,7 +3455,7 @@
 
                     this.pregnancyTime = 0;
 
-                    this.reproductionCooldown = this.gestationPeriod + 50; // Recovery time
+                    this.reproductionCooldown = this.gestationPeriod + 8; // Recovery time, seconds
 
                     this.currentPartner = partner;
 
@@ -3477,9 +3473,9 @@
 
                 // Both partners get cooldown
 
-                this.reproductionCooldown = Math.max(this.reproductionCooldown, 30);
+                this.reproductionCooldown = Math.max(this.reproductionCooldown, 5);
 
-                partner.reproductionCooldown = Math.max(partner.reproductionCooldown, 30);
+                partner.reproductionCooldown = Math.max(partner.reproductionCooldown, 5);
 
                
 
@@ -3541,7 +3537,7 @@
 
                 // Population control - remove oldest if too many
 
-                if (allNodes.length > 200) {
+                if (allNodes.length > 300) {
 
                     const oldest = allNodes.reduce((a, b) => a.age > b.age ? a : b);
 
@@ -3551,13 +3547,13 @@
 
             }
 
-            processAwareness(allNodes) {
+            processAwareness(allNodes, deltaTime = 1 / 60) {
 
                 const अवेयरनेस_RADIUS = 50;
 
                 this.connections = [];
-
                 let coherentNeighbors = 0;
+                let phasorReal = 0, phasorImag = 0;
 
                 for (const other of allNodes) {
 
@@ -3566,10 +3562,10 @@
                     const dist = Math.hypot(this.x - other.x, this.y - other.y);
 
                     if (dist < अवेयरनेस_RADIUS) {
-
                         this.connections.push(other);
-
-                        const phaseDifference = 1 - (Math.abs(this.phase - other.phase) / Math.PI);
+                        phasorReal += Math.cos(other.phase);
+                        phasorImag += Math.sin(other.phase);
+                        const phaseDifference = 1 - (Math.abs(phaseDelta(other.phase, this.phase)) / Math.PI);
 
                         const frequencyDifference = 1 - (Math.abs(this.frequency - other.frequency) / 10);
 
@@ -3583,6 +3579,12 @@
 
                 }
 
+                // Minimal Kuramoto-style coupling toward the local mean phase,
+                // so coherence can actually emerge instead of staying near zero.
+                if (this.connections.length > 0) {
+                    const meanPhase = Math.atan2(phasorImag, phasorReal);
+                    this.phase = wrapPhase(this.phase + phaseDelta(meanPhase, this.phase) * Math.min(1, 1.2 * deltaTime * params.timeDilation));
+                }
                 this.selfAwareness = Math.min(1, this.connections.length / 5);
 
                 this.adaptiveCapacity = Math.min(1, coherentNeighbors / 3);
@@ -3633,9 +3635,8 @@
 
                
 
-                this.selfAwareness *= awarenessMultiplier;
-
-                this.adaptiveCapacity *= awarenessMultiplier;
+                this.selfAwareness = clamp(this.selfAwareness * awarenessMultiplier, 0, 1);
+                this.adaptiveCapacity = clamp(this.adaptiveCapacity * awarenessMultiplier, 0, 1);
 
                 if (this.selfAwareness > 0.5 || this.adaptiveCapacity > 0.5) {
 
@@ -3646,14 +3647,12 @@
             }
             
             updateEcology(deltaTime, allNodes) {
-                // Energy consumption based on metabolism
-                this.energy -= this.metabolism * deltaTime * 60;
-                
-                // Death from starvation is removed to make survival imminent
-                /* if (this.energy <= 0) {
+                // Energy consumption based on metabolism (per second)
+                this.energy = clamp(this.energy - this.metabolism * 7 * deltaTime, 0, this.maxEnergy);
+                if (this.energy <= 0 && this.ecologicalRole !== 'producer') {
                     this.markForDeath = true;
                     return;
-                } */
+                }
                 
                 // Behavior based on ecological role
                 switch(this.ecologicalRole) {
@@ -3661,29 +3660,30 @@
                         this.produceEnergy(deltaTime);
                         break;
                     case 'herbivore':
-                        this.huntAndGather(allNodes, 'producer');
+                        this.huntAndGather(allNodes, 'producer', deltaTime);
                         break;
                     case 'carnivore':
-                        this.huntAndGather(allNodes, 'herbivore');
+                        this.huntAndGather(allNodes, 'herbivore', deltaTime);
                         break;
                     case 'apex':
-                        this.huntAndGather(allNodes, 'carnivore');
-                        this.maintainTerritory(allNodes);
+                        this.huntAndGather(allNodes, 'carnivore', deltaTime);
+                        this.maintainTerritory(allNodes, deltaTime);
                         break;
                 }
                 
                 // Energy affects consciousness
-                const energyRatio = this.energy / this.maxEnergy;
-                this.thoughtIntensity *= (0.5 + energyRatio * 0.5);
+                const energyRatio = clamp(this.energy / this.maxEnergy, 0, 1);
+                this.thoughtIntensity = clamp(this.thoughtIntensity * (0.5 + energyRatio * 0.5), 0, 1);
+                this.energy = clamp(this.energy, 0, this.maxEnergy);
             }
             
             produceEnergy(deltaTime) {
                 // Producers generate energy from the consciousness field
                 const consciousnessEnergy = Math.hypot(this.consciousnessValue.real, this.consciousnessValue.imag);
-                this.energy = Math.min(this.maxEnergy, this.energy + consciousnessEnergy * deltaTime * 30);
+                this.energy = clamp(this.energy + consciousnessEnergy * deltaTime * 12 + deltaTime * 2.5, 0, this.maxEnergy);
             }
             
-            huntAndGather(allNodes, targetRole) {
+            huntAndGather(allNodes, targetRole, deltaTime = 1 / 60) {
                 const nearbyPrey = allNodes.filter(node => 
                     node.ecologicalRole === targetRole &&
                     node !== this &&
@@ -3699,21 +3699,20 @@
                     const dy = target.y - this.y;
                     const dist = Math.hypot(dx, dy);
                     
-                    if (dist > 0) {
+                    if (dist > 0.001) {
                         const speed = this.huntingSkill * 20;
-                        this.vx += (dx / dist) * speed * 0.01;
-                        this.vy += (dy / dist) * speed * 0.01;
+                        this.vx += (dx / dist) * speed * 0.6 * deltaTime;
+                        this.vy += (dy / dist) * speed * 0.6 * deltaTime;
                     }
-                    
-                    // Consume if close enough
-                    if (dist < 10 && Math.random() < this.huntingSkill * 0.1) {
+                    // Consume if close enough (rate per second, not per frame)
+                    if (dist < 10 && Math.random() < 1 - Math.exp(-this.huntingSkill * 0.3 * deltaTime)) {
                         this.consumePrey(target);
                     }
                 }
             }
             
             consumePrey(prey) {
-                const energyGain = prey.energy * 0.3; // Energy transfer efficiency
+                const energyGain = Math.max(8, prey.energy * 0.3); // Energy transfer efficiency
                 this.energy = Math.min(this.maxEnergy, this.energy + energyGain);
                 this.lastFeedTime = time;
                 
@@ -3723,7 +3722,7 @@
                 prey.markForDeath = true;
             }
             
-            maintainTerritory(allNodes) {
+            maintainTerritory(allNodes, deltaTime = 1 / 60) {
                 // Apex predators control territory
                 const intruders = allNodes.filter(node =>
                     node !== this &&
@@ -3736,21 +3735,19 @@
                     const dy = intruder.y - this.y;
                     const dist = Math.hypot(dx, dy);
                     
-                    if (dist > 0) {
-                        // Push intruder away
+                    if (dist > 0.001) {
                         const repelForce = 50 / (dist + 1);
-                        intruder.vx += (dx / dist) * repelForce * 0.01;
-                        intruder.vy += (dy / dist) * repelForce * 0.01;
+                        intruder.vx += (dx / dist) * repelForce * 0.6 * deltaTime;
+                        intruder.vy += (dy / dist) * repelForce * 0.6 * deltaTime;
                     }
                 });
             }
 
             applyForce(fx, fy) {
-
-                this.vx += fx / this.mass;
-
-                this.vy += fy / this.mass;
-
+                if (!Number.isFinite(fx) || !Number.isFinite(fy)) return;
+                const scale = frameDelta * 60; // per-frame impulse, normalized to 60fps
+                this.vx += (fx / this.mass) * scale;
+                this.vy += (fy / this.mass) * scale;
             }
 
             draw(ctx) {
@@ -3792,9 +3789,9 @@
                 }
                 
                 // Adjust based on consciousness intensity and energy level
-                const energyRatio = this.energy / this.maxEnergy;
-                const saturation = Math.min(100, 40 + consciousnessMagnitude * 60);
-                const lightness = Math.min(90, (40 + consciousnessMagnitude * 40) * energyRatio + 40);
+                const energyRatio = clamp(this.energy / this.maxEnergy, 0, 1);
+                const saturation = clamp(40 + consciousnessMagnitude * 60, 0, 100);
+                const lightness = clamp((40 + consciousnessMagnitude * 40) * energyRatio + 40, 15, 90);
 
                 let color = `hsl(${baseHue}, ${saturation}%, ${lightness}%)`;
 
@@ -3808,9 +3805,11 @@
 
                 // Special rendering for different states
 
-                if (mode === 'attention') {
-
-                    const alpha = Math.min(1, this.attention * 5);
+                if (mode === 'multiverse') {
+                    const universeHues = [0, 210, 130];
+                    color = `hsl(${universeHues[this.universeId % 3]}, 90%, ${45 + clamp(this.attention, 0, 1) * 30}%)`;
+                } else if (mode === 'attention') {
+                    const alpha = clamp(0.15 + this.attention * 0.85, 0, 1);
 
                     color = `rgba(0, 170, 255, ${alpha})`;
 
@@ -3829,29 +3828,29 @@
                 } else if (mode === 'mcf') {
                     
                     // Pure MCF visualization: C = ∫A(x)Φ(x)e^{iτ(x)}dμ(x)
-                    const mcfContribution = this.attention * this.frequency;
+                    const mcfContribution = this.attention * (this.frequency / 40);
                     const realPart = mcfContribution * Math.cos(this.phase);
                     const imagPart = mcfContribution * Math.sin(this.phase);
                     const magnitude = Math.hypot(realPart, imagPart);
                     
                     // Color based on complex phase and magnitude
                     const phaseHue = ((this.phase * 180 / Math.PI) + 360) % 360;
-                    const saturation = Math.min(100, magnitude * 200);
-                    const lightness = 30 + Math.min(40, magnitude * 100);
+                    const saturation = clamp(magnitude * 160, 0, 100);
+                    const lightness = 30 + clamp(magnitude * 80, 0, 40);
                     
                     color = `hsl(${phaseHue}, ${saturation}%, ${lightness}%)`;
 
                 }
 
                 // Consciousness intensity breathing effect  
-                const breathingIntensity = 0.3 + consciousnessMagnitude * 0.7; // Scale 0.3-1.0
+                const breathingIntensity = 0.55 + clamp(consciousnessMagnitude, 0, 1) * 0.45;
                 const breathingPulse = Math.sin(time * (1 + consciousnessMagnitude) * 3) * 0.2 + 1;
                 const animatedRadius = this.radius * breathingPulse * breathingIntensity;
                 
                 // Awareness aura (performance optimized - only for significant consciousness)
                 if (consciousnessMagnitude > 0.1) {
                     const auraRadius = animatedRadius + (this.attention * 15);
-                    const auraAlpha = Math.min(0.3, this.attention * consciousnessMagnitude);
+                    const auraAlpha = clamp(this.attention * consciousnessMagnitude, 0, 0.3);
                     ctx.beginPath();
                     ctx.arc(this.x, this.y, auraRadius, 0, Math.PI * 2);
                     ctx.fillStyle = `rgba(255, 255, 255, ${auraAlpha * 0.1})`;
@@ -3885,7 +3884,7 @@
                         else ctx.lineTo(px, py);
                     }
                     ctx.closePath();
-                    ctx.strokeStyle = `rgba(255, 255, 255, ${consciousnessMagnitude * 0.5})`;
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${clamp(consciousnessMagnitude * 0.5, 0, 0.6)})`;
                     ctx.lineWidth = 1;
                     ctx.stroke();
                     
@@ -4207,7 +4206,7 @@
             
             drawEcologicalIndicators(ctx, radius) {
                 // Energy bar
-                const energyRatio = this.energy / this.maxEnergy;
+                const energyRatio = clamp(this.energy / this.maxEnergy, 0, 1);
                 const barWidth = radius * 2;
                 const barHeight = 3;
                 const barY = this.y + radius + 8;
@@ -4315,11 +4314,11 @@
             
             getLifetime() {
                 switch(this.type) {
-                    case 'water': return 600; // 10 seconds at 60fps
-                    case 'food': return 900; // 15 seconds
-                    case 'light': return 1200; // 20 seconds
-                    case 'spores': return 1800; // 30 seconds
-                    default: return 600;
+                    case 'water': return 10;
+                    case 'food': return 15;
+                    case 'light': return 20;
+                    case 'spores': return 30;
+                    default: return 10;
                 }
             }
             
@@ -4328,8 +4327,8 @@
             }
             
             update(deltaTime) {
-                this.age += deltaTime * 60;
-                this.intensity = Math.max(0, this.intensity - this.decayRate * deltaTime * 60);
+                this.age += deltaTime;
+                this.intensity = Math.max(0, this.intensity - this.decayRate * deltaTime);
                 
                 // Expand over time for some elements
                 if (this.type === 'spores' || this.type === 'light') {
@@ -4383,7 +4382,7 @@
                 if (!this.affectsNode(node)) return;
                 
                 const distance = Math.hypot(node.x - this.x, node.y - this.y);
-                const effect = (1 - distance / this.radius) * this.intensity;
+                const effect = clamp(1 - distance / Math.max(1, this.radius), 0, 1) * clamp(this.intensity / Math.max(1, this.maxIntensity), 0, 1);
                 
                 switch(this.type) {
                     case 'water':
@@ -4392,12 +4391,12 @@
                         break;
                     case 'food':
                         // Food provides direct energy
-                        node.energy = Math.min(node.maxEnergy, node.energy + effect * 5);
+                        node.energy = clamp(node.energy + effect * 5, 0, node.maxEnergy);
                         break;
                     case 'light':
                         // Light boosts producers and consciousness
                         if (node.ecologicalRole === 'producer') {
-                            node.energy = Math.min(node.maxEnergy, node.energy + effect * 3);
+                            node.energy = clamp(node.energy + effect * 3, 0, node.maxEnergy);
                         }
                         node.thoughtIntensity = Math.min(1, node.thoughtIntensity + effect * 0.05);
                         break;
@@ -4542,15 +4541,15 @@
 
                 // Calculate intelligence metrics with mode-specific acceleration
 
-                const avgPhase = this.nodes.reduce((sum, n) => sum + n.phase, 0) / this.nodes.length;
-
-                const phaseCoherence = 1 - (this.nodes.reduce((sum, n) => sum + Math.abs(n.phase - avgPhase), 0) / this.nodes.length) / Math.PI;
+                const phasorReal = this.nodes.reduce((sum, n) => sum + Math.cos(n.phase), 0) / this.nodes.length;
+                const phasorImag = this.nodes.reduce((sum, n) => sum + Math.sin(n.phase), 0) / this.nodes.length;
+                const phaseCoherence = clamp(Math.hypot(phasorReal, phasorImag), 0, 1);
 
                
 
                 const avgFreq = this.nodes.reduce((sum, n) => sum + n.frequency, 0) / this.nodes.length;
 
-                const freqResonance = 1 - (this.nodes.reduce((sum, n) => sum + Math.abs(n.frequency - avgFreq), 0) / this.nodes.length) / 5;
+                const freqResonance = clamp(1 - (this.nodes.reduce((sum, n) => sum + Math.abs(n.frequency - avgFreq), 0) / this.nodes.length) / 5, 0, 1);
 
                 // Base calculation
 
@@ -4612,13 +4611,13 @@
 
                 this.recursionDepth = Math.floor(this.thoughtComplexity * (5 + (complexityMultiplier - 1) * 2));
 
-                this.selfAwareness = Math.min(1, phaseCoherence + awarenessBonus);
+                this.selfAwareness = clamp(phaseCoherence + awarenessBonus, 0, 1);
 
-                this.adaptiveCapacity = Math.min(1, freqResonance + adaptivityBonus);
+                this.adaptiveCapacity = clamp(freqResonance + adaptivityBonus, 0, 1);
 
                 this.collectiveIntelligence = this.thoughtComplexity * this.nodes.length * Math.sqrt(complexityMultiplier);
 
-                this.nodes.forEach(n => n.thoughtIntensity = Math.max(n.thoughtIntensity, this.thoughtComplexity * 0.5));
+                this.nodes.forEach(n => n.thoughtIntensity = clamp(Math.max(n.thoughtIntensity, this.thoughtComplexity * 0.5), 0, 1));
 
             }
 
@@ -4719,10 +4718,8 @@
                     const attractRadius = this.radius + (this.ambition === 'alliance_builder' ? 150 : 75);
 
                     unclusteredNodes.forEach(node => {
-
                         const dist = Math.hypot(this.center.x - node.x, this.center.y - node.y);
-
-                        if (dist < attractRadius) {
+                        if (dist > 0.001 && dist < attractRadius) {
 
                             const force = 0.1 * this.collectiveIntelligence / Math.max(10, dist);
 
@@ -4944,9 +4941,9 @@
 
                         const dist = Math.hypot(current.x - other.x, current.y - other.y);
 
-                        const phaseDiff = 1 - Math.abs(current.phase - other.phase) / Math.PI;
+                        const phaseDiff = 1 - Math.abs(phaseDelta(other.phase, current.phase)) / Math.PI;
 
-                        const freqDiff = 1 - Math.abs(current.frequency - other.frequency) / 10;
+                        const freqDiff = clamp(1 - Math.abs(current.frequency - other.frequency) / 10, 0, 1);
 
                         if (dist < thresholds.clusterProximity && phaseDiff > thresholds.phaseAlignment && freqDiff > thresholds.frequencyResonance) {
 
@@ -5027,9 +5024,8 @@
             intelligenceMode = newMode;
 
             document.querySelectorAll('.mini-btn[data-intel]').forEach(btn => {
-
                 btn.classList.toggle('active', btn.dataset.intel === newMode);
-
+                btn.setAttribute('aria-pressed', String(btn.dataset.intel === newMode));
             });
 
            
@@ -5131,10 +5127,10 @@
         }
 
         function animate(timestamp) {
-
+            requestAnimationFrame(animate);
             if (lastTime === 0) lastTime = timestamp;
-
-            const deltaTime = Math.min(0.05, (timestamp - lastTime) / 1000);
+            const deltaTime = Math.min(0.05, Math.max(0, (timestamp - lastTime) / 1000));
+            frameDelta = deltaTime || 1 / 60;
 
             lastTime = timestamp;
 
@@ -5144,12 +5140,7 @@
             updateGameMechanics(deltaTime);
 
             // Update environmental elements
-            environmentalElements.forEach((element, index) => {
-                element.update(deltaTime);
-                if (element.intensity <= 0) {
-                    environmentalElements.splice(index, 1);
-                }
-            });
+            environmentalElements = environmentalElements.filter(element => element.update(deltaTime) && element.intensity > 0);
 
             // Update gravitational anchors
             gravitationalAnchors.forEach(anchor => {
@@ -5231,16 +5222,19 @@
 
                 const mDist = Math.hypot(mdx, mdy);
 
-                if (mouse.isDown && mDist < 150) {
-
+                if (mouse.isDown && mDist > 0.001 && mDist < 220) {
                     const force = params.fieldStrength * 50 / Math.max(10, mDist);
-
                     if (interactionMode === 'push') node.applyForce(force * mdx / mDist, force * mdy / mDist);
-
                     if (interactionMode === 'pull') node.applyForce(-force * mdx / mDist, -force * mdy / mDist);
-
                     if (interactionMode === 'vortex') node.applyForce(force * mdy / mDist, -force * mdx / mDist);
-
+                    if (interactionMode === 'wave') {
+                        const waveForce = force * Math.sin(time * 6 - mDist * 0.08);
+                        node.applyForce(waveForce * mdx / mDist, waveForce * mdy / mDist);
+                    }
+                    if (interactionMode === 'string') {
+                        const spring = 0.02 * params.elasticity;
+                        node.applyForce(-mdx * spring, -mdy * spring);
+                    }
                 }
 
                
@@ -5283,6 +5277,8 @@
 
            
 
+            if (mode === 'multiverse') drawUniverseBoundaries(currentNodes);
+            if (mouse.isDown && interactionMode === 'string') drawStrings(currentNodes);
             drawConnections(currentNodes);
 
             drawReproductiveBonds(currentNodes);
@@ -5301,11 +5297,50 @@
             if (selectedNodes.length > 0 && document.getElementById('nodeInspector').style.display === 'block' && frameCount % 10 === 0) {
                 updateNodeInspectorData(selectedNodes[0]);
             }
-
-            requestAnimationFrame(animate);
-
         }
-
+        function drawUniverseBoundaries(allNodes) {
+            const colors = ['255, 90, 90', '90, 170, 255', '90, 255, 160'];
+            universes.forEach((universe, i) => {
+                const nodes = allNodes.filter(n => n.universeId === universe.id);
+                if (nodes.length === 0) return;
+                const cx = nodes.reduce((a, n) => a + n.x, 0) / nodes.length;
+                const cy = nodes.reduce((a, n) => a + n.y, 0) / nodes.length;
+                const radius = Math.max(60, ...nodes.map(n => Math.hypot(n.x - cx, n.y - cy))) + 24;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(${colors[i % 3]}, ${0.25 + lambdas[i] * 0.6})`;
+                ctx.lineWidth = 1 + lambdas[i] * 4;
+                ctx.setLineDash([10, 8]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = `rgba(${colors[i % 3]}, 0.9)`;
+                ctx.font = '12px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`U${i + 1} λ=${lambdas[i].toFixed(3)}`, cx, cy - radius - 8);
+            });
+        }
+        function drawStrings(allNodes) {
+            ctx.strokeStyle = 'rgba(0, 255, 170, 0.35)';
+            ctx.lineWidth = 1;
+            allNodes.forEach(node => {
+                if (Math.hypot(node.x - mouse.worldX, node.y - mouse.worldY) < 220) {
+                    ctx.beginPath();
+                    ctx.moveTo(mouse.worldX, mouse.worldY);
+                    ctx.lineTo(node.x, node.y);
+                    ctx.stroke();
+                }
+            });
+        }
+        function groupSelectedNodes() {
+            const allNodes = universes.flatMap(u => u.nodes);
+            const anchor = selectedNodes[0] || allNodes.reduce((best, n) =>
+                (!best || Math.hypot(n.x - mouse.worldX, n.y - mouse.worldY) < Math.hypot(best.x - mouse.worldX, best.y - mouse.worldY)) ? n : best, null);
+            if (!anchor) return;
+            const cluster = clusters.find(c => c.nodes.includes(anchor));
+            selectedNodes = cluster ? [...cluster.nodes]
+                : allNodes.filter(n => Math.hypot(n.x - anchor.x, n.y - anchor.y) < 80);
+            if (selectedNodes.length > 0) showNodeInspector(selectedNodes[0]);
+        }
         function updateAnalyticsDashboard(allNodes) {
             if (!analyticsDashboard.visible && analyticsDashboard.dataHistory.population.length % 10 !== 0) return;
             
@@ -5367,7 +5402,7 @@
                 
                 allNodes.forEach(node => {
                     // Each node contributes A(x)*Φ(x)*e^{iτ(x)} to the integral
-                    const magnitude = node.attention * node.frequency;
+                    const magnitude = node.attention * (node.frequency / 40);
                     globalC_real += magnitude * Math.cos(node.phase);
                     globalC_imag += magnitude * Math.sin(node.phase);
                 });
@@ -5433,17 +5468,13 @@
 
                 safeUpdateElement('resonance', consciousnessMagnitude.toFixed(4));
 
-                // Temporal Coherence Metric - Phase synchronization
-                let phaseSyncSum = 0;
-                for (let i = 0; i < allNodes.length; i++) {
-                    for (let j = i + 1; j < allNodes.length; j++) {
-                        const phaseDiff = Math.abs(allNodes[i].phase - allNodes[j].phase);
-                        const syncMeasure = Math.cos(phaseDiff);
-                        phaseSyncSum += syncMeasure;
-                    }
-                }
-                const temporalCoherence = allNodes.length > 1 ? 
-                    phaseSyncSum / (allNodes.length * (allNodes.length - 1) / 2) : 1;
+                // Temporal coherence from the phasor sum (linear time).
+                // Mean pairwise cos = (N*R^2 - 1) / (N - 1), R = |mean phasor|.
+                const phasorR = Math.hypot(
+                    allNodes.reduce((a, n) => a + Math.cos(n.phase), 0) / allNodes.length,
+                    allNodes.reduce((a, n) => a + Math.sin(n.phase), 0) / allNodes.length);
+                const temporalCoherence = allNodes.length > 1 ?
+                    clamp((allNodes.length * phasorR * phasorR - 1) / (allNodes.length - 1), -1, 1) : 1;
 
                 const totalAttention = allNodes.reduce((sum, n) => sum + n.attention, 0);
 
@@ -5598,7 +5629,6 @@
         }
 
         function handlePanStart(e) {
-
             if (e.button === 1 || e.altKey) { // Middle mouse button or Alt key
 
                 isPanning = true;
@@ -5607,12 +5637,9 @@
 
                 canvas.style.cursor = 'grabbing';
 
-            } else if (e.button === 0) {
-
+            } else if (e.button === 0 || e.pointerType === 'touch' || e.pointerType === 'pen') {
                 mouse.isDown = true;
-
                 updateMousePosition(e);
-
             }
 
         }
@@ -5679,7 +5706,7 @@
 
         function drawConnections(allNodes) {
 
-            if (mode !== 'consciousness' || allNodes.length > 200) return; // Performance guard
+            if ((mode !== 'consciousness' && mode !== 'multiverse') || allNodes.length > 200) return; // Performance guard
 
             for (let i = 0; i < allNodes.length; i++) {
 
@@ -5693,14 +5720,14 @@
 
                     if (dist < thresholds.clusterProximity * 0.8) {
 
-                        const phaseDiff = Math.abs(n1.phase - n2.phase);
+                        const phaseDiff = Math.abs(phaseDelta(n2.phase, n1.phase));
                         
                         // Enhanced connection strength based on consciousness resonance
                         const consciousness1 = Math.hypot(n1.consciousnessValue.real, n1.consciousnessValue.imag);
                         const consciousness2 = Math.hypot(n2.consciousnessValue.real, n2.consciousnessValue.imag);
                         const consciousnessResonance = Math.min(consciousness1, consciousness2);
 
-                        const alpha = Math.max(0, (1 - dist / (thresholds.clusterProximity * 0.8)) * (1 - phaseDiff / Math.PI)) * 0.2;
+                        const alpha = clamp((1 - dist / (thresholds.clusterProximity * 0.8)) * (1 - phaseDiff / Math.PI), 0, 1) * 0.2;
 
                         if (alpha > 0.01) {
                             // Strong consciousness connections get electrical arc effects
@@ -5712,7 +5739,7 @@
                                 ctx.beginPath();
                                 ctx.moveTo(n1.x, n1.y);
                                 ctx.quadraticCurveTo(midX, midY, n2.x, n2.y);
-                                ctx.strokeStyle = `rgba(100, 200, 255, ${alpha * consciousnessResonance})`;
+                                ctx.strokeStyle = `rgba(100, 200, 255, ${clamp(alpha * consciousnessResonance, 0, 1)})`;
                                 ctx.lineWidth = 1 + consciousnessResonance;
                                 ctx.stroke();
                             } else {
@@ -5852,7 +5879,7 @@
 
                 const intensity = p.baseIntensity * params.fieldStrength;
 
-                ctx.fillStyle = `rgba(0, 100, 255, ${intensity * 0.1})`;
+                ctx.fillStyle = `rgba(0, 100, 255, ${clamp(intensity * 0.22, 0, 0.35)})`;
 
                 ctx.beginPath();
 
@@ -5868,19 +5895,10 @@
 
         function updateAndDrawShockwaves(deltaTime) {
 
-            shockwaves.forEach((wave, index) => {
-
+            shockwaves = shockwaves.filter(wave => wave.opacity > 0);
+            shockwaves.forEach((wave) => {
                 wave.radius += wave.speed * deltaTime;
-
                 wave.opacity -= 0.5 * deltaTime;
-
-                if (wave.opacity <= 0) {
-
-                    shockwaves.splice(index, 1);
-
-                    return;
-
-                }
 
                 ctx.beginPath();
 
@@ -5968,10 +5986,8 @@
 
             }
 
-            if (e.button === 0) {
-
+            if (e.button === 0 || e.pointerType === 'touch' || e.pointerType === 'pen') {
                 mouse.isDown = false;
-
             }
 
         }
@@ -5996,7 +6012,9 @@
             mode = newMode;
             
             document.querySelectorAll('.controls .btn').forEach(btn => {
-                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(newMode.toLowerCase()));
+                const on = btn.textContent.toLowerCase().includes(newMode.toLowerCase());
+                btn.classList.toggle('active', on);
+                if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes('setMode')) btn.setAttribute('aria-pressed', String(on));
             });
         }
 
@@ -6014,7 +6032,7 @@
                 universes[universeId].nodes.push(new ConsciousnessNode(x, y, universeId));
             }
             
-            powerupCooldowns.spawn = 180; // 3 seconds at 60fps
+            powerupCooldowns.spawn = 3; // seconds
             gameScore += burstCount * 10;
             updateGameUI();
         }
@@ -6023,8 +6041,8 @@
             if (powerupCooldowns.boost > 0) return;
             
             boostActive = true;
-            boostTimeLeft = 300; // 5 seconds at 60fps
-            powerupCooldowns.boost = 600; // 10 seconds cooldown
+            boostTimeLeft = 5; // seconds
+            powerupCooldowns.boost = 10; // seconds
             
             // Boost all existing nodes
             universes.forEach(universe => {
@@ -6058,7 +6076,7 @@
                 });
             }
             
-            powerupCooldowns.storm = 480; // 8 seconds
+            powerupCooldowns.storm = 8; // seconds
             gameScore += stormCount * 25;
             updateGameUI();
         }
@@ -6100,13 +6118,13 @@
             // Update cooldowns
             Object.keys(powerupCooldowns).forEach(key => {
                 if (powerupCooldowns[key] > 0) {
-                    powerupCooldowns[key] = Math.max(0, powerupCooldowns[key] - 60 * deltaTime);
+                    powerupCooldowns[key] = Math.max(0, powerupCooldowns[key] - deltaTime);
                 }
             });
             
             // Update boost duration
             if (boostActive) {
-                boostTimeLeft -= 60 * deltaTime;
+                boostTimeLeft -= deltaTime;
                 if (boostTimeLeft <= 0) {
                     boostActive = false;
                     // Restore normal frequencies
@@ -6219,8 +6237,8 @@
 
                 const valueEl = document.getElementById(s.value);
 
-                if (sliderEl) {
-
+                if (sliderEl && !sliderEl.dataset.wired) {
+                    sliderEl.dataset.wired = '1';
                     sliderEl.addEventListener('input', (e) => {
 
                         const val = parseFloat(e.target.value);
@@ -6242,94 +6260,64 @@
             interactionMode = newMode;
 
             document.querySelectorAll('.mini-btn[data-mode]').forEach(btn => {
-
                 btn.classList.toggle('active', btn.dataset.mode === newMode);
-
+                btn.setAttribute('aria-pressed', String(btn.dataset.mode === newMode));
             });
 
         }
 
         function randomizeUniverses() { lambdas = sampleDirichlet([1, 1, 1]); init(); }
 
-        function init() {
-
-            resize();
-
-            universes = [
-
-                new Universe(0, lambdas[0]),
-
-                new Universe(1, lambdas[1]),
-
-                new Universe(2, lambdas[2])
-
-            ];
-            
-            // Initialize game UI
-            updateGameUI();
-
-            for (let i = 0; i < 150; i++) {
-
-                const universeId = Math.floor(Math.random() * universes.length);
-
-                const angle = Math.random() * Math.PI * 2;
-
-                const radius = Math.random() * height * 0.4;
-
-                const worldPos = screenToWorld(width / 2 + Math.cos(angle) * radius, height / 2 + Math.sin(angle) * radius);
-
-                universes[universeId].nodes.push(new ConsciousnessNode(worldPos.x, worldPos.y, universeId));
-
-            }
-
-
+        function wireUI() {
+            if (uiWired) return;
+            uiWired = true;
             setupSliders();
-
+            const brush = document.getElementById('brushSize');
+            if (brush) brush.addEventListener('input', (e) => {
+                brushSize = parseFloat(e.target.value);
+                const display = document.getElementById('brushSizeValue');
+                if (display) display.textContent = brushSize;
+            });
             document.querySelectorAll('.mini-btn[data-mode]').forEach(btn => btn.addEventListener('click', () => setInteractionMode(btn.dataset.mode)));
-
             document.querySelectorAll('.mini-btn[data-intel]').forEach(btn => btn.addEventListener('click', () => setIntelligenceMode(btn.dataset.intel)));
-
             document.getElementById('zoomIn').addEventListener('click', () => handleWheel({ preventDefault: () => {}, clientX: width/2, clientY: height/2, deltaY: -100 }));
-
             document.getElementById('zoomOut').addEventListener('click', () => handleWheel({ preventDefault: () => {}, clientX: width/2, clientY: height/2, deltaY: 100 }));
-
             document.getElementById('resetView').addEventListener('click', resetView);
-
-            // Tool selection event handlers
             document.querySelectorAll('.tool-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    // Remove active class from all tool buttons
-                    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-                    // Add active class to clicked button
+                    document.querySelectorAll('.tool-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
                     btn.classList.add('active');
-                    // Set current tool
+                    btn.setAttribute('aria-pressed', 'true');
                     currentTool = btn.dataset.tool;
-                    // Update cursor
                     updateCursor();
                 });
             });
-
-            // Node inspector close button
             const closeBtn = document.getElementById('closeInspector');
-            if (closeBtn) {
-                closeBtn.addEventListener('click', () => {
-                    deselectAllNodes();
-                });
-            }
-
-            // Initialize default tool
-            currentTool = 'nodes';
-            const defaultToolBtn = document.querySelector('.tool-btn[data-tool="nodes"]');
-            if (defaultToolBtn) {
-                defaultToolBtn.classList.add('active');
-            }
-            updateCursor();
-
-            // Initialize intelligence mode
-            setIntelligenceMode('basic');
-
+            if (closeBtn) closeBtn.addEventListener('click', () => deselectAllNodes());
+            setIntelligenceMode(intelligenceMode);
+            setInteractionMode(interactionMode);
+            setMode(mode);
         }
-
+        function init() {
+            resize();
+            universes = [
+                new Universe(0, lambdas[0]),
+                new Universe(1, lambdas[1]),
+                new Universe(2, lambdas[2])
+            ];
+            selectedNodes = [];
+            hideNodeInspector();
+            for (let i = 0; i < 150; i++) {
+                const universeId = Math.floor(Math.random() * universes.length);
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * height * 0.4;
+                const worldPos = screenToWorld(width / 2 + Math.cos(angle) * radius, height / 2 + Math.sin(angle) * radius);
+                universes[universeId].nodes.push(new ConsciousnessNode(worldPos.x, worldPos.y, universeId));
+            }
+            wireUI();
+            updateGameUI();
+            updateCursor();
+        }
         // Node selection functions
         function getNodeAtPosition(worldX, worldY) {
             const allNodes = universes.flatMap(u => u.nodes);
@@ -6475,20 +6463,69 @@
             }
         }
 
-        canvas.addEventListener('mousedown', handlePanStart);
-
-        canvas.addEventListener('mouseup', handlePanEnd);
-
-        canvas.addEventListener('mouseleave', handlePanEnd);
-
-        canvas.addEventListener('mousemove', handlePanMove);
+        const activePointers = new Map();
+        let pinchDistance = 0;
+        let suppressNextClick = false;
+        let pointerDownPos = null;
+        canvas.addEventListener('pointerdown', (e) => {
+            canvas.setPointerCapture(e.pointerId);
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            pointerDownPos = { x: e.clientX, y: e.clientY };
+            if (activePointers.size === 2) {
+                const pts = [...activePointers.values()];
+                pinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                mouse.isDown = false;
+                suppressNextClick = true;
+            } else {
+                handlePanStart(e);
+            }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (activePointers.size === 2) {
+                const pts = [...activePointers.values()];
+                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                if (pinchDistance > 0 && dist > 0) {
+                    worldScale = clamp(worldScale * (dist / pinchDistance), 0.1, 10);
+                }
+                pinchDistance = dist;
+                suppressNextClick = true;
+                return;
+            }
+            if (pointerDownPos && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 12) suppressNextClick = true;
+            handlePanMove(e);
+            if (!mouse.isDown && e.pointerType === 'mouse') updateMousePosition(e);
+        });
+        const endPointer = (e) => {
+            activePointers.delete(e.pointerId);
+            if (activePointers.size < 2) pinchDistance = 0;
+            handlePanEnd(e);
+        };
+        canvas.addEventListener('pointerup', endPointer);
+        canvas.addEventListener('pointercancel', endPointer);
+        canvas.addEventListener('keydown', (e) => {
+            const step = 24 / worldScale;
+            if (e.key === 'ArrowLeft') { mouse.worldX -= step; e.preventDefault(); }
+            else if (e.key === 'ArrowRight') { mouse.worldX += step; e.preventDefault(); }
+            else if (e.key === 'ArrowUp') { mouse.worldY -= step; e.preventDefault(); }
+            else if (e.key === 'ArrowDown') { mouse.worldY += step; e.preventDefault(); }
+            else if (e.key === '+' || e.key === '=') { worldScale = clamp(worldScale * 1.1, 0.1, 10); e.preventDefault(); }
+            else if (e.key === '-') { worldScale = clamp(worldScale / 1.1, 0.1, 10); e.preventDefault(); }
+            else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const universeId = Math.floor(Math.random() * universes.length);
+                universes[universeId].nodes.push(new ConsciousnessNode(mouse.worldX, mouse.worldY, universeId));
+            }
+        });
 
         canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
         canvas.addEventListener('wheel', handleWheel, { passive: false });
 
         canvas.addEventListener('click', (e) => {
+            if (suppressNextClick) { suppressNextClick = false; return; }
             if (e.button !== 0 || isPanning) return;
+            if (universes.flatMap(u => u.nodes).length > 350) return;
 
             const rect = canvas.getBoundingClientRect();
             const clientX = e.clientX - rect.left;
