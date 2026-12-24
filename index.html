@@ -3341,7 +3341,8 @@
                 this.vx *= frictionFactor;
                 this.vy *= frictionFactor;
                 // Soft boundary; Elasticity governs the bounce
-                const boundX = Math.max(200, width * 0.85), boundY = Math.max(200, height * 0.85);
+                const viewCenterX = -viewOffset.x / worldScale, viewCenterY = -viewOffset.y / worldScale;
+                const boundX = Math.max(200, width * 0.85, Math.abs(viewCenterX) + width / (2 * worldScale)), boundY = Math.max(200, height * 0.85, Math.abs(viewCenterY) + height / (2 * worldScale));
                 if (this.x < -boundX) { this.x = -boundX; this.vx = Math.abs(this.vx) * params.elasticity; }
                 if (this.x > boundX) { this.x = boundX; this.vx = -Math.abs(this.vx) * params.elasticity; }
                 if (this.y < -boundY) { this.y = -boundY; this.vy = Math.abs(this.vy) * params.elasticity; }
@@ -3537,12 +3538,10 @@
 
                 // Population control - remove oldest if too many
 
-                if (allNodes.length > 300) {
-
-                    const oldest = allNodes.reduce((a, b) => a.age > b.age ? a : b);
-
+                const liveNodes = allNodes.filter(n => !n.markForDeath);
+                if (liveNodes.length + 1 > 300) {
+                    const oldest = liveNodes.reduce((a, b) => a.age > b.age ? a : b);
                     oldest.markForDeath = true;
-
                 }
 
             }
@@ -3640,7 +3639,7 @@
 
                 if (this.selfAwareness > 0.5 || this.adaptiveCapacity > 0.5) {
 
-                    this.thoughtIntensity = Math.min(1, this.thoughtIntensity + thoughtAcceleration);
+                    this.thoughtIntensity = Math.min(1, this.thoughtIntensity + thoughtAcceleration * Math.max(0, deltaTime) * 60);
 
                 }
 
@@ -3673,7 +3672,7 @@
                 
                 // Energy affects consciousness
                 const energyRatio = clamp(this.energy / this.maxEnergy, 0, 1);
-                this.thoughtIntensity = clamp(this.thoughtIntensity * (0.5 + energyRatio * 0.5), 0, 1);
+                this.thoughtIntensity = clamp(this.thoughtIntensity * Math.pow(0.5 + energyRatio * 0.5, Math.max(0, deltaTime) * 60), 0, 1);
                 this.energy = clamp(this.energy, 0, this.maxEnergy);
             }
             
@@ -4378,7 +4377,8 @@
                 return distance < this.radius;
             }
             
-            applyEffect(node) {
+            applyEffect(node, deltaTime = 1 / 60) {
+                const frameScale = Math.max(0, deltaTime) * 60;
                 if (!this.affectsNode(node)) return;
                 
                 const distance = Math.hypot(node.x - this.x, node.y - this.y);
@@ -4387,23 +4387,23 @@
                 switch(this.type) {
                     case 'water':
                         // Water increases metabolism efficiency
-                        node.metabolism = Math.max(0.05, node.metabolism - effect * 0.01);
+                        node.metabolism = Math.max(0.05, node.metabolism - effect * 0.01 * frameScale);
                         break;
                     case 'food':
                         // Food provides direct energy
-                        node.energy = clamp(node.energy + effect * 5, 0, node.maxEnergy);
+                        node.energy = clamp(node.energy + effect * 5 * frameScale, 0, node.maxEnergy);
                         break;
                     case 'light':
                         // Light boosts producers and consciousness
                         if (node.ecologicalRole === 'producer') {
-                            node.energy = clamp(node.energy + effect * 3, 0, node.maxEnergy);
+                            node.energy = clamp(node.energy + effect * 3 * frameScale, 0, node.maxEnergy);
                         }
-                        node.thoughtIntensity = Math.min(1, node.thoughtIntensity + effect * 0.05);
+                        node.thoughtIntensity = Math.min(1, node.thoughtIntensity + effect * 0.05 * frameScale);
                         break;
                     case 'spores':
                         // Spores create symbiotic relationships
-                        node.huntingSkill = Math.min(1, node.huntingSkill + effect * 0.1);
-                        node.gatheringSkill = Math.min(1, node.gatheringSkill + effect * 0.1);
+                        node.huntingSkill = Math.min(1, node.huntingSkill + effect * 0.1 * frameScale);
+                        node.gatheringSkill = Math.min(1, node.gatheringSkill + effect * 0.1 * frameScale);
                         break;
                 }
             }
@@ -5210,7 +5210,7 @@
                     const dy = element.y - node.y;
                     const distance = Math.sqrt(dx * dx + dy * dy);
                     if (distance < element.radius) {
-                        element.applyEffect(node, distance);
+                        element.applyEffect(node, deltaTime);
                     }
                 });
 
